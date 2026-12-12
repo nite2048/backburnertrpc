@@ -26,17 +26,8 @@
      page.start();
 
      onMount(() => {
-
-          const rippleDurationMs = 500
-          const rippleStartScale = 0.1
-          const haloFadeInMs = 500
-          const borderGlowFadeMs = 200
-
-          const rootStyle = document.documentElement.style;
-          rootStyle.setProperty('--app-halo-fade-in', `${haloFadeInMs}ms`);
-          rootStyle.setProperty('--app-border-glow-fade', `${borderGlowFadeMs}ms`);
-
           const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+          const supportsLengthDivision = CSS.supports('animation-duration', 'calc(1s * (1px / 1px))');
           const glowSurface = '.halo, .border-glow';
           const glowTarget = `${glowSurface}, .halo-group, .border-glow-group`;
           const borderRims = new WeakMap();
@@ -132,13 +123,19 @@
                wave.setAttribute('aria-hidden', 'true');
                wave.style.left = `${x}px`;
                wave.style.top = `${y}px`;
-               wave.style.setProperty('--ripple-diameter', `${radius * 2}px`);
+               wave.style.setProperty('--_ripple-auto-diameter', `${radius * 2}px`);
                surface.append(wave);
 
-               const animation = wave.animate([
-                    { transform: `scale(${rippleStartScale})`, opacity: 1 },
-                    { transform: 'scale(1)', opacity: 0 }
-               ], { duration: rippleDurationMs, easing: 'ease-out' });
+               if (!supportsLengthDivision) {
+                    const diameter = parseFloat(getComputedStyle(wave).width);
+                    wave.style.setProperty('--_radius-px', String(diameter / 2));
+               }
+
+               const [animation] = wave.getAnimations();
+               if (!animation) {
+                    wave.remove();
+                    return;
+               }
                animation.onfinish = animation.oncancel = () => wave.remove();
           }
 
@@ -146,8 +143,6 @@
           document.addEventListener('pointerdown', moveGlow, { capture: true, passive: true });
           document.addEventListener('click', ripple, true);
           return () => {
-               rootStyle.removeProperty('--app-halo-fade-in');
-               rootStyle.removeProperty('--app-border-glow-fade');
                borderObserver.disconnect();
                for (const rim of document.querySelectorAll('.border-glow-rim')) {
                     if (rim === borderRims.get(rim.parentElement)) rim.remove();

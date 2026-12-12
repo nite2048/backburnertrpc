@@ -64,12 +64,34 @@
     80%{background-position:0 50%, 50%  50%,100% 100%}
 }
 
-@layer components {
-    :root {
-        /* Unitless multiplier, inherited by effects within a group. */
-        --effect-size: 1;
-        --ripple-diameter: 200rem;
+/* Typed fallbacks let all three effects accept CSS lengths or unitless pixels,
+   and CSS colors or space-separated RGB channels. */
+@property --_diameter-length {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
 
+@property --_diameter-pixels {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+
+@property --_resolved-color {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: currentColor;
+}
+
+@layer components {
+    /* Set --halo-*, --border-glow-* or --ripple-* on a surface or group.
+       -diameter is the full size before scaling, -opacity is the peak (0 to 1),
+       -color is the tint, -duration and -easing control the fade or wave. */
+    :root {
+        --effect-size: 1;
+        --ripple-speed: 240; /* Radial travel in pixels per second. */
+        --ripple-start-scale: 0.2;
     }
 
     :is(.halo, .border-glow, .ripple) {
@@ -93,41 +115,71 @@
         overflow: hidden;
     }
 
+    .halo::before,
+    .border-glow > .border-glow-rim,
     .ripple > .ripple-wave {
         position: absolute;
-        width: calc(var(--ripple-diameter, 10rem) * var(--interaction-scale));
+        pointer-events: none;
+        /* Only the matching type contributes to the diameter. */
+        --_diameter-length: var(--_diameter);
+        --_diameter-pixels: var(--_diameter);
+        --_scaled-diameter: calc((var(--_diameter-length) + var(--_diameter-pixels) * 1px) * var(--interaction-scale));
+        /* Channel triples resolve through rgb(). Full colors use the currentColor fallback. */
+        color: var(--_color);
+        --_resolved-color: rgb(var(--_color));
+    }
+
+    .ripple > .ripple-wave {
+        --_diameter: var(--ripple-diameter, var(--_ripple-auto-diameter));
+        --_color: var(--ripple-color, var(--halo-color, white));
+        --_start-scale: clamp(0, var(--ripple-start-scale), 1);
+        --_radius-px: calc(var(--_scaled-diameter) / 2px);
+        --_travel-time: calc(1s * var(--_radius-px) * (1 - var(--_start-scale)) / max(1, var(--ripple-speed)));
+        width: var(--_scaled-diameter);
         aspect-ratio: 1;
         translate: -50% -50%;
         z-index: 4;
         border-radius: 50%;
-        background: var(--ripple-color, rgb(var(--halo-color, 255 255 255) / var(--ripple-opacity, 0.2)));
-        pointer-events: none;
+        background-color: var(--_resolved-color);
+        /* An explicit duration overrides speed-based timing. */
+        animation: ripple-expand var(--ripple-duration, var(--_travel-time)) var(--ripple-easing, linear) both;
+    }
+
+    @keyframes ripple-expand {
+        from {
+            transform: scale(var(--_start-scale));
+            opacity: var(--ripple-opacity, 0.2);
+        }
+        to {
+            transform: scale(1);
+            opacity: 0;
+        }
     }
 
     .halo {
         transition-duration: 0s;
     }
 
-    .halo::before {
-        content: "";
-        position: absolute;
+    .halo::before,
+    .border-glow > .border-glow-rim {
         inset: 0;
         border-radius: inherit;
         opacity: 0;
-        transition: opacity 500ms;
-        z-index: 5;
-        pointer-events: none;
+        transition: opacity var(--_duration) var(--_easing);
         background: radial-gradient(
-            circle calc(var(--halo-size, 12rem) * var(--interaction-scale)) at var(--mouse-x, 50%) var(--mouse-y, 50%),
-            rgb(var(--halo-color, 241 231 53) / var(--halo-opacity,  0.075)),
-            transparent 100%
-        );
+            circle calc(var(--_scaled-diameter) / 2) at var(--mouse-x, 50%) var(--mouse-y, 50%),
+            var(--_resolved-color), transparent
+        ) border-box no-repeat;
     }
 
-    .halo:is(:hover, :focus-visible)::before,
-    .halo-group:hover > .halo::before {
-        opacity: 1;
-        transition-duration: var(--fade-in-duration, var(--app-halo-fade-in, 200ms));
+    .halo::before {
+        --_diameter: var(--halo-diameter, calc(2 * var(--halo-size, 12rem)));
+        --_color: var(--halo-color, #f1e735);
+        --_opacity: var(--halo-opacity, 0.075);
+        --_duration: var(--halo-duration, var(--fade-in-duration, 500ms));
+        --_easing: var(--halo-easing, ease);
+        content: "";
+        z-index: 5;
     }
 
     .border-glow {
@@ -135,21 +187,15 @@
     }
 
     .border-glow > .border-glow-rim {
-        position: absolute;
-        inset: 0;
+        --_diameter: var(--border-glow-diameter, calc(2 * var(--border-glow-radius, 240px) * var(--border-glow-interaction-size, 0.6)));
+        --_color: var(--border-glow-color, white);
+        --_opacity: var(--border-glow-opacity, var(--border-glow-intensity, 0.6));
+        --_duration: var(--border-glow-duration, var(--border-glow-fade-duration, var(--fade-in-duration, 500ms)));
+        --_easing: var(--border-glow-easing, ease);
         box-sizing: border-box;
         border: var(--border-glow-width, 1.5px) solid transparent;
         padding: var(--border-glow-bloom, 2px);
-        border-radius: inherit;
-        opacity: 0;
         z-index: 6;
-        pointer-events: none;
-        transition: opacity var(--border-glow-fade-duration, var(--fade-in-duration, 500ms));
-        background: radial-gradient(
-            circle calc(var(--border-glow-radius, 240px) * var(--border-glow-interaction-size, 0.6) * var(--interaction-scale)) at var(--mouse-x, 50%) var(--mouse-y, 50%),
-            rgb(var(--border-glow-color, 255 255 255) / var(--border-glow-intensity, 0.6)),
-            transparent
-        ) border-box no-repeat;
 
         /* A nonzero bloom width adds a faint inner strip to the rim. */
         mask:
@@ -158,9 +204,11 @@
             linear-gradient(rgb(0 0 0 / calc(1 - var(--border-glow-bloom-opacity, 0.05))) 0 0) padding-box;
     }
 
+    .halo:is(:hover, :focus-visible)::before,
+    .halo-group:hover > .halo::before,
     .border-glow:is(:hover, :focus-visible) > .border-glow-rim,
     .border-glow-group:hover > .border-glow > .border-glow-rim {
-        opacity: 1;
+        opacity: var(--_opacity);
     }
 
     .halo:focus-visible:not(:hover)::before,
@@ -172,7 +220,7 @@
     .halo.ripple:has(> .ripple-wave)::before,
     .border-glow.ripple:has(> .ripple-wave) > .border-glow-rim {
         opacity: 0;
-        transition-duration: 250ms;
+        transition-duration: min(var(--_duration), calc(var(--ripple-duration, 500ms) / 2));
     }
 }
 

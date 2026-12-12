@@ -115,12 +115,23 @@
              0 0 20px rgba(0, 0, 0, 0.1)
      }
 
-     .highlight{
-          width: 100%;
-          height: 100%;
+     .highlight {
           position: absolute;
-          box-shadow: inset 2px 2px 1px 0 rgba(255, 255, 255, 1),
-          inset -1px -1px 1px 1px rgba(255, 255, 255, 1);
+          inset: 0;
+          z-index: 2;
+          border-radius: inherit;
+          pointer-events: none;
+          backdrop-filter: blur(2px) saturate(1.1);
+          background: linear-gradient(145deg,
+               rgb(255 255 255 / 14%),
+               rgb(255 255 255 / 4%) 35%,
+               rgb(255 255 255 / 2%) 70%,
+               rgb(255 255 255 / 10%)
+          );
+          box-shadow:
+               inset 0 0 0 1px rgb(255 255 255 / 20%),
+               inset 1px 1px 1px rgb(255 255 255 / 40%),
+               inset 0 0 18px rgb(255 255 255 / 7%);
      }
 
      span {
@@ -133,12 +144,15 @@
 
      button{
           --effect-size: 0.6;
-          --ripple-diameter: 200;
+          --ripple-diameter: 30rem;
+          --ripple-speed: 350;
           --ripple-color: rgba(241, 231, 53, 1);
           --border-glow-color: 241 231 53;
           --border-glow-intensity: 0.4;
           --ripple-opacity: 1;
 
+
+          
           width: 100%;
 		height: 3.25rem;
 		font-size: 1.25rem;
