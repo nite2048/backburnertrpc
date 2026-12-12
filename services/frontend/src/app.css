@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    position: relative;
-    border: none;
-    z-index: 3;
+@layer base {
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        position: relative;
+        border: none;
+        z-index: 3;
+    }
 }
-
 :root {
     font-size: 16px;
     background-color: var(--bg);
@@ -25,64 +26,9 @@
     --sb-size: 5px;
 }
 
-span {
-	color: var(--primary);
-	text-shadow: rgba(241, 231, 53, 0.45) 0px 0px 35px;
- 	text-align: center;
-	font-size: 2rem;
-	font-family: "Switzer";
-	text-decoration: underline;
-}
+.container {
+     position: relative;
 
-p{
-    color: rgba(255, 255, 255, 0.7);
-    text-shadow: rgba(241, 231, 53, 0.45) 0px 0px 35px;
-    text-decoration: underline;
-    text-align: center;
-    font-size: 1rem;
-}
-
-svg{
-    width: 15%;
-    fill: var(--primary);
-    margin: 1rem;
-    margin-right: 1.5rem;
-    overflow: visible;
-}
-
-svg > *{
-    filter: drop-shadow(0px 0px 45px rgba(241, 231, 53, 0.3));
-}
-
-
-
-*::-webkit-scrollbar {
-    width: var(--sb-size);
-}
-
-*::-webkit-scrollbar-track {
-    background: var(--sb-track-color);
-    border-radius: 0;
-}
-
-*::-webkit-scrollbar-thumb {
-    background: var(--sb-thumb-color);
-    border-radius: 1px;
-}
-
-@supports not selector(::-webkit-scrollbar) {
-    * {
-        scrollbar-color: var(--sb-thumb-color) var(--sb-track-color);
-    }
-}
-
-@media (max-width: 600px) {
-     p{
-          font-size: 0.9rem;
-     }
-}
-
-.hero-container {
      display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -93,104 +39,10 @@ svg > *{
 	max-width: 20rem;
 	max-height: 45rem;
 
-	padding: 1rem;
-	margin: 1rem;
-	gap: 2rem;
-	background-color: rgba(0, 0, 0, 0.13);
-	border: 0.12rem dashed rgba(255, 255, 255, 0.12);
-	background-size: contain;
+	border-radius: 1.5rem;
+	gap: 1rem;
 
-	border-radius: 0.75rem;
-	backdrop-filter: blur(2px);
-	-webkit-backdrop-filter: blur(2px);
-
-	box-shadow: inset 0px 0px 40px 0px rgba(0, 0, 0, 0), 0px 0px 40px 0px rgba(0, 0, 0, 1);
-
-	position: relative;
 	transition:all 0.2s ease-in;
-}
-
-.btn-striped-shadow {
-    --btn-color: var(--primary);
-
-    display: inline-block;
-    position: relative;
-    overflow: visible;
-
-    transition:
-        opacity 0.3s,
-        z-index 0.3s step-end,
-        transform 0.3s;
-
-    background-color: var(--btn-color);
-    color: var(--bg);
-
-    font-size: 1rem;
-
-    box-shadow: 0px 0px 40px 0px rgba(241, 231, 53, 0.12);
-    border-radius: 0.4rem;
-
-    width: 10rem;
-    height: 48px;
-    margin: 0.5rem;
-    z-index: 1;
-    cursor: pointer;
-
-}
-
-.btn-striped-shadow:after,
-.btn-striped-shadow:before {
-    content: "";
-    display: block;
-    position: absolute;
-    z-index: 1;
-    transition:
-        transform 0.3s,
-        max-height 0.3s,
-        width 0.3s;
-    background-image: linear-gradient(
-        135deg,
-        transparent 0,
-        transparent 5px,
-        var(--btn-color) 5px,
-        var(--btn-color) 10px,
-        transparent 10px
-    );
-    border-radius: 0.75rem;
-}
-
-.btn-striped-shadow:after {
-    width: calc(100% - 4px);
-    height: 8px;
-    left: -10px;
-    bottom: -9px;
-    background-size: 15px 8px;
-    background-repeat: repeat-x;
-}
-
-.btn-striped-shadow:before {
-    width: 8px;
-    max-height: calc(100% - 5px);
-    height: 100%;
-    left: -12px;
-    bottom: -5px;
-    background-size: 8px 15px;
-    background-repeat: repeat-y;
-    background-position: 0 100%;
-}
-
-.btn-striped-shadow:hover {
-    transform: translate(-12px, 12px);
-    z-index: 3;
-}
-
-.btn-striped-shadow:hover:before {
-    max-height: calc(100% - 10px);
-}
-
-.btn-striped-shadow:hover:after,
-.btn-striped-shadow:hover:before {
-    transform: translate(12px, -12px) scale(0.975);
 }
 
 .loader {
@@ -212,8 +64,135 @@ svg > *{
     80%{background-position:0 50%, 50%  50%,100% 100%}
 }
 
-@media (max-width: 600px) {
-    .btn-striped-shadow {
-        width: 9rem;
+@layer components {
+    :root {
+        /* Unitless multiplier, inherited by effects within a group. */
+        --effect-size: 1;
+        --ripple-diameter: 200rem;
+
+    }
+
+    :is(.halo, .border-glow, .ripple) {
+        --interaction-scale: var(--effect-size);
+    }
+
+    :is(.halo, .border-glow, .ripple):is(:hover, :focus-visible),
+    .halo-group:hover > .halo,
+    .border-glow-group:hover > .border-glow {
+        --interaction-scale: calc(var(--effect-size) * 1.1);
+    }
+
+    /* Click fires after :active ends. Keep the wave at the pressed size. */
+    :is(.halo, .border-glow, .ripple):active:not(:disabled),
+    .ripple > .ripple-wave {
+        --interaction-scale: calc(var(--effect-size) * 1.2);
+    }
+
+    .halo, .ripple {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .ripple > .ripple-wave {
+        position: absolute;
+        width: calc(var(--ripple-diameter, 10rem) * var(--interaction-scale));
+        aspect-ratio: 1;
+        translate: -50% -50%;
+        z-index: 4;
+        border-radius: 50%;
+        background: var(--ripple-color, rgb(var(--halo-color, 255 255 255) / var(--ripple-opacity, 0.2)));
+        pointer-events: none;
+    }
+
+    .halo {
+        transition-duration: 0s;
+    }
+
+    .halo::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        opacity: 0;
+        transition: opacity 500ms;
+        z-index: 5;
+        pointer-events: none;
+        background: radial-gradient(
+            circle calc(var(--halo-size, 12rem) * var(--interaction-scale)) at var(--mouse-x, 50%) var(--mouse-y, 50%),
+            rgb(var(--halo-color, 241 231 53) / var(--halo-opacity,  0.075)),
+            transparent 100%
+        );
+    }
+
+    .halo:is(:hover, :focus-visible)::before,
+    .halo-group:hover > .halo::before {
+        opacity: 1;
+        transition-duration: var(--fade-in-duration, var(--app-halo-fade-in, 200ms));
+    }
+
+    .border-glow {
+        position: relative;
+    }
+
+    .border-glow > .border-glow-rim {
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        border: var(--border-glow-width, 1.5px) solid transparent;
+        padding: var(--border-glow-bloom, 2px);
+        border-radius: inherit;
+        opacity: 0;
+        z-index: 6;
+        pointer-events: none;
+        transition: opacity var(--border-glow-fade-duration, var(--fade-in-duration, 500ms));
+        background: radial-gradient(
+            circle calc(var(--border-glow-radius, 240px) * var(--border-glow-interaction-size, 0.6) * var(--interaction-scale)) at var(--mouse-x, 50%) var(--mouse-y, 50%),
+            rgb(var(--border-glow-color, 255 255 255) / var(--border-glow-intensity, 0.6)),
+            transparent
+        ) border-box no-repeat;
+
+        /* A nonzero bloom width adds a faint inner strip to the rim. */
+        mask:
+            linear-gradient(black 0 0) border-box subtract,
+            linear-gradient(black 0 0) content-box add,
+            linear-gradient(rgb(0 0 0 / calc(1 - var(--border-glow-bloom-opacity, 0.05))) 0 0) padding-box;
+    }
+
+    .border-glow:is(:hover, :focus-visible) > .border-glow-rim,
+    .border-glow-group:hover > .border-glow > .border-glow-rim {
+        opacity: 1;
+    }
+
+    .halo:focus-visible:not(:hover)::before,
+    .border-glow:focus-visible:not(:hover) > .border-glow-rim {
+        --mouse-x: 50%;
+        --mouse-y: 50%;
+    }
+
+    .halo.ripple:has(> .ripple-wave)::before,
+    .border-glow.ripple:has(> .ripple-wave) > .border-glow-rim {
+        opacity: 0;
+        transition-duration: 250ms;
+    }
+}
+
+
+*::-webkit-scrollbar {
+    width: var(--sb-size);
+}
+
+*::-webkit-scrollbar-track {
+    background: var(--sb-track-color);
+    border-radius: 0;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: var(--sb-thumb-color);
+    border-radius: 1px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-color: var(--sb-thumb-color) var(--sb-track-color);
     }
 }

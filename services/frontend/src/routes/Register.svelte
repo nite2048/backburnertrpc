@@ -1,42 +1,151 @@
-<section class="w-full h-full flex items-center justify-center">
-	<div class="p-12! hero-container shadow" >
-		<span class="!mb-[max(7rem,58%)]">login.</span>
-		<button class="btn-striped-shadow github" on:click={() => {window.location.href = 'http://localhost:3000/auth/github';}}>with github</button>
-		<button class="btn-striped-shadow google" on:click={() => {window.location.href = 'http://localhost:3000/auth/google';}}>with google</button>
+<section class=" w-full h-full flex items-center justify-center">
+	<div class="liquidGlass halo-group border-glow-group container shadow p-8!">
+	     <div class="highlight"></div>
+          <span>login.</span>
+		<button class="halo ripple border-glow" style="color: rgb(0, 150, 0); text-shadow: rgb(0, 150, 0) 0px 0px 35px;">with github</button>
+		<button class="halo ripple border-glow" style="color: rgb(53, 63, 241); text-shadow: rgb(53, 63, 241) 0px 0px 35px;">with google</button>
 		<p class="hidden">cant login?</p>
 	</div>
 </section>
 
+
+<svg style="display: none">
+    <filter
+        id="glass-distortion"
+        x="0%"
+        y="0%"
+        width="100%"
+        height="100%"
+        filterUnits="objectBoundingBox"
+    >
+        <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.01 0.01"
+            numOctaves="1"
+            seed="5"
+            result="turbulence"
+        />
+
+        <feComponentTransfer in="turbulence" result="mapped">
+            <feFuncR
+                type="gamma"
+                amplitude="1"
+                exponent="10"
+                offset="0.5"
+            />
+            <feFuncG
+                type="gamma"
+                amplitude="0"
+                exponent="1"
+                offset="0"
+            />
+            <feFuncB
+                type="gamma"
+                amplitude="0"
+                exponent="1"
+                offset="0.5"
+            />
+        </feComponentTransfer>
+
+        <feGaussianBlur
+            in="turbulence"
+            stdDeviation="3"
+            result="softMap"
+        />
+
+        <feSpecularLighting
+            in="softMap"
+            surfaceScale="5"
+            specularConstant="1"
+            specularExponent="100"
+            lighting-color="white"
+            result="specLight"
+        >
+            <fePointLight x="-200" y="-200" z="300" />
+        </feSpecularLighting>
+
+        <feComposite
+            in="specLight"
+            operator="arithmetic"
+            k1="0"
+            k2="1"
+            k3="1"
+            k4="0"
+            result="litImage"
+        />
+
+        <feDisplacementMap
+            in="SourceGraphic"
+            in2="softMap"
+            scale="150"
+            xChannelSelector="R"
+            yChannelSelector="G"
+        />
+    </filter>
+</svg>
+
 <style>
-     .hidden{
-     	color: var(--hidden);
-     	font-size: 0.8rem;
-          font-family: "Boska";
+     .container{
+
+          align-items: start;
+          gap: 0
+     }
+
+     .liquidGlass::before{
+          content: '';
+          height: 100%;
+          width: 100%;
+
+          position: absolute;
+          z-index: 1;
+          inset: 0;
+
+          border-radius: inherit;
+
+          backdrop-filter: blur(1.5px);
+          filter: url(#glass-distortion);
+
+          overflow: hidden;
+          isolation: isolate;
+     }
+
+     .shadow {
+         box-shadow:
+             0 6px 6px rgba(0, 0, 0, 0.2),
+             0 0 20px rgba(0, 0, 0, 0.1)
+     }
+
+     .highlight{
+          width: 100%;
+          height: 100%;
+          position: absolute;
+          box-shadow: inset 2px 2px 1px 0 rgba(255, 255, 255, 1),
+          inset -1px -1px 1px 1px rgba(255, 255, 255, 1);
+     }
+
+     span {
+     	color: var(--primary);
+     	text-shadow: rgba(241, 231, 53, 0.6) 0px 0px 35px;
+     	font-size: 2rem;
      	text-decoration: underline;
-     	cursor: pointer;
      }
 
 
-	.btn-striped-shadow {
-		--btn-color: #333;
+     button{
+          --effect-size: 0.6;
+          --ripple-diameter: 200;
+          --ripple-color: rgba(241, 231, 53, 1);
+          --border-glow-color: 241 231 53;
+          --border-glow-intensity: 0.4;
+          --ripple-opacity: 1;
 
-		background-color: var(--btn-color);
-		color: var(--accent);
-
-		width: 100%;
-		height: 48px;
-
-		transition: opacity 0.3s, z-index 0.3s step-end, transform 0.3s;
-	}
-
-	.github {
-		--btn-color: darkgreen;
-	}
-
-	.google {
-		--btn-color: #353ff1;
-		margin-bottom: auto;
-	}
+          width: 100%;
+		height: 3.25rem;
+		font-size: 1.25rem;
+		border-radius: 0.5rem;
+		margin-bottom: min(1rem, 4%);
+		background-color: rgba(255, 255, 255, 0.06);
+     }
 
 	@media (max-width: 600px) {
 		.shadow {
